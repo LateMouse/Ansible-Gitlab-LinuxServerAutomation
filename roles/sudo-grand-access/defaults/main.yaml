@@ -1,0 +1,5 @@
+---
+sudo_ad_groups:
+  - sg_linux_admins
+
+sudo_nopasswd: false

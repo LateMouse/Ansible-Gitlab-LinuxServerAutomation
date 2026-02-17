@@ -1,0 +1,4 @@
+---
+username:
+user_password: "{{ lookup('env', 'USER_PASSWORD') }}"
+user_groups:

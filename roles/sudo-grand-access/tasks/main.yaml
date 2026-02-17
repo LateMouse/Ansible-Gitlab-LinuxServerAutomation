@@ -1,0 +1,14 @@
+---
+- name: Precheck - AD groups are resolvable
+  command: getent group {{ item }}
+  loop: "{{ sudo_ad_groups }}"
+  changed_when: false
+
+- name: Grant sudo access to AD groups
+  template:
+    src: ad-sudo.j2
+    dest: /etc/sudoers.d/ad-sudo
+    owner: root
+    group: root
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s

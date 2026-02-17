@@ -1,0 +1,27 @@
+---
+ad_domain: corp.example.by
+ad_realm: CORP.EXAMPLE.BY
+ad_admin_user: "{{ lookup('env', 'DOMAIN_ADMIN_USER') }}"
+ad_admin_password: "{{ lookup('env', 'DOMAIN_ADMIN_PASSWORD') }}"
+ad_computer_ou: "OU=Linux,OU=Domain_Servers,DC=corp,DC=example,DC=by"
+
+kerberos_ticket_lifetime: 24h
+kerberos_forwardable: true
+
+sssd_default_shell: /bin/bash
+sssd_homedir: /home/%u
+sssd_use_fqdn: false
+sssd_access_provider: ad
+
+packages:
+  - realmd
+  - sssd
+  - sssd-tools
+  - libnss-sss
+  - libpam-sss
+  - adcli
+  - samba-common-bin
+  - oddjob
+  - oddjob-mkhomedir
+  - packagekit
+  - krb5-user

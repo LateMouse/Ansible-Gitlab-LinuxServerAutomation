@@ -1,0 +1,8 @@
+---
+siem_dest_ip: "198.198.198.198"
+siem_dest_port: 514
+
+packages:
+  - rsyslog
+  - auditd
+  - python3

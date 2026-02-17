@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: Andrey Ostrikov
+  description: Role for creating local users with group membership and Belarus timezone
+  min_ansible_version: 2.9
+  platforms:
+    - name: Debian
+      versions:
+        - 10
+        - 11
+        - 12
+    - name: Ubuntu
+      versions:
+        - 20.04
+        - 22.04

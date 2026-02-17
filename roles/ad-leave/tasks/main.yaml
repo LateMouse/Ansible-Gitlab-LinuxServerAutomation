@@ -1,0 +1,39 @@
+---
+- name: Check if host is joined to domain
+  command: realm list
+  register: realm_list
+  changed_when: false
+  failed_when: realm_list.stdout == ""
+
+- name: Leave Active Directory domain
+  command: >
+    realm leave
+    {% if ad_leave_remove_computer %}
+    --remove
+    {% endif %}
+    -U {{ ad_admin_user }}@{{ ad_realm }}
+  args:
+    stdin: "{{ ad_admin_password }}"
+  register: realm_leave
+
+- name: Destroy Kerberos tickets
+  command: kdestroy
+  changed_when: false
+  failed_when: false
+
+- name: Stop SSSD
+  service:
+    name: sssd
+    state: stopped
+  when: ad_leave_cleanup_sssd
+
+- name: Remove Kerberos keytab
+  file:
+    path: /etc/krb5.keytab
+    state: absent
+
+- name: Remove SSSD config
+  file:
+    path: /etc/sssd/sssd.conf
+    state: absent
+  when: ad_leave_cleanup_sssd

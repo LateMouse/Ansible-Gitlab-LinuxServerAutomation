@@ -1,0 +1,7 @@
+---
+- name: Deploy config tasks
+  hosts: targets
+  become: true
+  become_method: sudo
+  roles:
+    - kaspersky-agent-config

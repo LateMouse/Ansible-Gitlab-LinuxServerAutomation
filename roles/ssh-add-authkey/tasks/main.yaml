@@ -1,0 +1,35 @@
+---
+- name: Ensure home directory exists for each user
+  ansible.builtin.file:
+    path: "{{ item.home }}"
+    state: directory
+    mode: '0755'
+    owner: "{{ item.name }}"
+  loop: "{{ users }}"
+  when: item.ssh_keys is defined and item.ssh_keys | length > 0
+
+- name: Ensure .ssh directory exists for each user
+  ansible.builtin.file:
+    path: "{{ item.home }}/.ssh"
+    state: directory
+    mode: '0700'
+    owner: "{{ item.name }}"
+  loop: "{{ users }}"
+  when: item.ssh_keys is defined and item.ssh_keys | length > 0
+
+- name: Ensure authorized_keys file exists for each user
+  ansible.builtin.file:
+    path: "{{ item.home }}/.ssh/authorized_keys"
+    state: touch
+    mode: '0600'
+    owner: "{{ item.name }}"
+  loop: "{{ users }}"
+  when: item.ssh_keys is defined and item.ssh_keys | length > 0
+
+- name: Add SSH keys to authorized_keys for each user
+  ansible.builtin.authorized_key:
+    user: "{{ item.0.name }}"
+    key: "{{ item.1 }}"
+    state: present
+  loop: "{{ users | subelements('ssh_keys') }}"
+  when: item.0.ssh_keys is defined and item.0.ssh_keys | length > 0

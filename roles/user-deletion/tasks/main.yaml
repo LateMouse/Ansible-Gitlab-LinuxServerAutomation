@@ -1,0 +1,9 @@
+---
+- name: Remove multiple users with home dir
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: yes
+  loop: "{{ users_to_remove }}"
+  become: yes
+

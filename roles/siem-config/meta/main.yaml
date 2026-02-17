@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: Andrey.Ostrikov
+  description: A role for configuring event forwarding to SIEM using rsyslog and configuration scripts.
+  min_ansible_version: 2.18
+  platforms:
+    - name: Debian
+      versions:
+        - 10
+        - 11
+        - 12
+    - name: Ubuntu
+      versions:
+        - 20.04
+        - 22.04

@@ -1,0 +1,43 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install packages
+  apt:
+    name: "{{ packages }}"
+    state: present
+    force_apt_get: yes
+  when: ansible_os_family == "Debian"
+
+- name: Copy SIEM scripts and configuration files
+  copy:
+    src: .
+    dest: /tmp/SIEM
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Run configure_siem_host.py script
+  shell: yes | ./configure_siem_host.py --dst=tcp:{{ siem_dest_ip }}:{{ siem_dest_port }} --syslog_service=rsyslog --restart
+  args:
+    chdir: /tmp/SIEM
+
+- name: Run configure_siem.sh script
+  command: ./configure_siem.sh
+  args:
+    chdir: /tmp/SIEM
+  notify: restart-syslog
+
+- name: Source bash profile
+  shell: source /etc/bash.bashrc
+  args:
+    chdir: /tmp/SIEM
+    executable: /bin/bash
+  notify: restart-syslog
+
+- name: Remove siem directory
+  ansible.builtin.file:
+    path: /tmp/SIEM
+    state: absent

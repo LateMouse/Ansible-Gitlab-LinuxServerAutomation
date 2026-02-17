@@ -1,0 +1,13 @@
+---
+- name: Deploy SSH access restrictions
+  template:
+    src: ansible-sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/ansible-sshd.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart sshd
+
+- name: Validate sshd config
+  command: sshd -t
+  changed_when: false

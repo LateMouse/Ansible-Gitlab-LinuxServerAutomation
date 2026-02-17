@@ -1,0 +1,4 @@
+# Managed by Ansible
+{% for group in sudo_ad_groups %}
+%{{ group }} ALL=(ALL) {% if sudo_nopasswd %}NOPASSWD:{% endif %}ALL
+{% endfor %}

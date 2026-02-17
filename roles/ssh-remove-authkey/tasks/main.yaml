@@ -1,0 +1,29 @@
+---
+- name: Find all user directories in /home
+  ansible.builtin.find:
+    paths: /home
+    file_type: directory
+    recurse: no
+  register: user_dirs
+
+- name: Check if authorized_keys file exists for each user
+  ansible.builtin.stat:
+    path: "{{ item.path }}/.ssh/authorized_keys"
+  register: stat_results
+  loop: "{{ user_dirs.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Remove keys from authorized_keys for users with existing file
+  ansible.builtin.authorized_key:
+    user: "{{ item.0.0.path | basename }}"
+    state: absent
+    key: "{{ item.1 }}"
+  loop: "{{ user_dirs.files | zip(stat_results.results) | product(ssh_keys_to_remove) | list }}"
+  loop_control:
+    label: "{{ item.0.0.path | basename }} : {{ item.1 }}"
+  vars:
+    user_item: "{{ item.0.0 }}"
+    stat_item: "{{ item.0.1 }}"
+    key_item: "{{ item.1 }}"
+  when: stat_item.stat.exists

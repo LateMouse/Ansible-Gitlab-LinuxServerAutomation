@@ -1,0 +1,6 @@
+---
+ssh_allowed_ad_groups:
+  - sg_linux_admins
+
+ssh_allowed_local_users:
+  - locadmin

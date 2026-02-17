@@ -1,0 +1,22 @@
+# Managed by Ansible
+
+[sssd]
+services = nss, pam
+config_file_version = 2
+domains = {{ ad_domain }}
+
+[nss]
+fallback_homedir = /home/%u
+
+[pam]
+
+[domain/{{ ad_domain }}]
+id_provider = ad
+auth_provider = ad
+access_provider = {{ sssd_access_provider }}
+
+default_shell = {{ sssd_default_shell }}
+override_homedir = {{ sssd_homedir }}
+
+use_fully_qualified_names = {{ sssd_use_fqdn | lower }}
+cache_credentials = true

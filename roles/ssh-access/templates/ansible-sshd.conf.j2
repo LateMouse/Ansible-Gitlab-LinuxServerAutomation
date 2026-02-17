@@ -1,0 +1,6 @@
+# Managed by Ansible
+
+AllowGroups {{ ssh_allowed_ad_groups | join(' ') }}
+
+Match User {{ ssh_allowed_local_users | join(',') }}
+    AllowGroups *

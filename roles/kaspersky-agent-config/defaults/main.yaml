@@ -1,0 +1,8 @@
+---
+kaspersky_dest_ip: "198.198.198.198"
+kaspersky_dest_port: 13000
+
+packages:
+  - python3
+  - lshw
+

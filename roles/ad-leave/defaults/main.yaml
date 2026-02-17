@@ -1,0 +1,7 @@
+---
+ad_admin_user: "{{ lookup('env', 'DOMAIN_ADMIN_USER') }}"
+ad_admin_password: "{{ lookup('env', 'DOMAIN_ADMIN_PASSWORD') }}"
+ad_realm: CORP.EXAMPLE.BY
+
+ad_leave_remove_computer: true
+ad_leave_cleanup_sssd: false

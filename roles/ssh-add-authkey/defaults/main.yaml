@@ -1,0 +1,6 @@
+---
+users:
+  - name: 
+    home: /home/
+    ssh_keys:
+      - ""

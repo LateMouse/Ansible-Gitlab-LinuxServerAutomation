@@ -1,0 +1,41 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+  changed_when: false
+
+- name: Install packages
+  apt:
+    name: "{{ packages }}"
+    state: present
+    force_apt_get: yes
+  when: ansible_os_family == "Debian"
+
+- name: Copy installation script to target host
+  copy:
+    src: .
+    dest: /tmp/KESL
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Run installation script
+  shell: ./klnagent64_15.1.0-20748_amd64.sh
+  args:
+    chdir: /tmp/KESL
+
+- name: Enable and start Kaspersky agent service
+  ansible.builtin.systemd:
+    name: klnagent
+    enabled: true
+    state: started
+
+- name: Remove installation script
+  ansible.builtin.file:
+    path: /tmp/KESL
+    state: absent
+
+- name: Setting klnagent
+  shell: /opt/kaspersky/klnagent64/bin/klmover -address {{ kaspersky_dest_ip }} -pn {{ kaspersky_dest_port }} -nossl

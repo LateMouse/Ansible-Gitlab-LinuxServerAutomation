@@ -1,0 +1,11 @@
+---
+- name: Create local user with password and group membership
+  ansible.builtin.user:
+    name: "{{ username }}"
+    password: "{{ user_password | password_hash('sha512', rounds=656000) }}" 
+    groups: "{{ user_groups | join(',') }}"
+    append: yes
+    shell: /bin/bash
+    state: present
+    create_home: yes
+    comment: "User created via Ansible"
