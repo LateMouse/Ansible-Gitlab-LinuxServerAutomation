@@ -1,22 +1,36 @@
 # Managed by Ansible
-
 [sssd]
-services = nss, pam
-config_file_version = 2
-domains = {{ ad_domain }}
-
-[nss]
-fallback_homedir = /home/%u
-
-[pam]
+services                = nss, pam
+config_file_version     = 2
+domains                 = {{ ad_domain }}
+default_domain_suffix   = {{ ad_realm }}
 
 [domain/{{ ad_domain }}]
-id_provider = ad
-auth_provider = ad
-access_provider = {{ sssd_access_provider }}
+# Providers
+id_provider     = {{ sssd_access_provider }}
+auth_provider   = {{ sssd_access_provider }}
+access_provider = simple
+ad_gpo_access_control = disabled
 
-default_shell = {{ sssd_default_shell }}
+# Kerberos / realm
+krb5_realm                     = {{ ad_realm }}
+krb5_store_password_if_offline = true
+
+# User environment
+default_shell    = {{ sssd_default_shell }}
 override_homedir = {{ sssd_homedir }}
 
-use_fully_qualified_names = {{ sssd_use_fqdn | lower }}
-cache_credentials = true
+# Access
+simple_allow_groups = {{
+  sssd_simple_allow_groups
+  | map('regex_replace', '^(.*)$', '\\1@' ~ ad_domain)
+  | join(', ')
+}}
+
+# Realmd Compatibility/Metadata and Naming Format
+realmd_tags                = manages-system joined-with-adcli
+use_fully_qualified_names  = true
+
+# Mapping and cache
+ldap_id_mapping    = true
+cache_credentials  = true
